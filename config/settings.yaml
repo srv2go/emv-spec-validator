@@ -1,0 +1,410 @@
+# =============================================================================
+# ESAVE Configuration File
+# EMV Specification Agentic Validation Ecosystem
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# APPLICATION SETTINGS
+# -----------------------------------------------------------------------------
+app:
+  name: "ESAVE"
+  version: "1.0.0-poc"
+  description: "EMV Specification Agentic Validation Ecosystem"
+  debug: false
+  log_level: "INFO"
+
+# -----------------------------------------------------------------------------
+# LLM CONFIGURATION
+# Optimized for Windows laptop with 16GB RAM
+# -----------------------------------------------------------------------------
+llm:
+  # Provider: ollama (local), openai, anthropic, azure
+  provider: "ollama"
+  
+  # Primary model - Mistral 7B quantized for good balance of quality/speed
+  model: "mistral:7b-instruct-v0.3-q4_K_M"
+  
+  # Fallback model - Smaller model for resource constraints
+  fallback_model: "phi3:mini"
+  
+  # Model parameters
+  temperature: 0.2  # Low for consistency
+  max_tokens: 4096
+  top_p: 0.9
+  
+  # Ollama-specific settings
+  ollama:
+    base_url: "http://localhost:11434"
+    timeout: 300  # 5 minutes for complex analysis
+    num_ctx: 8192  # Context window size
+    num_thread: 8  # CPU threads to use
+
+# -----------------------------------------------------------------------------
+# EMBEDDING CONFIGURATION
+# -----------------------------------------------------------------------------
+embedding:
+  provider: "ollama"
+  model: "nomic-embed-text"
+  dimensions: 768
+  batch_size: 32
+  
+  # Alternative: sentence-transformers (CPU-friendly)
+  # provider: "sentence-transformers"
+  # model: "all-MiniLM-L6-v2"
+  # dimensions: 384
+
+# -----------------------------------------------------------------------------
+# VECTOR DATABASE CONFIGURATION
+# -----------------------------------------------------------------------------
+vector_db:
+  provider: "chromadb"
+  persist_directory: "./data/chromadb"
+  collection_prefix: "esave"
+  
+  # Collection names
+  collections:
+    emv_books: "esave_emv_books"
+    network_specs: "esave_network_specs"
+    security_standards: "esave_security"
+    historical_decisions: "esave_decisions"
+  
+  # Search settings
+  search:
+    default_k: 10
+    max_k: 50
+    similarity_threshold: 0.7
+
+# -----------------------------------------------------------------------------
+# METADATA DATABASE (SQLite for POC)
+# -----------------------------------------------------------------------------
+metadata_db:
+  provider: "sqlite"
+  path: "./data/metadata.db"
+
+# -----------------------------------------------------------------------------
+# DOCUMENT PROCESSING
+# -----------------------------------------------------------------------------
+document_processing:
+  # Chunking strategy
+  chunking:
+    method: "semantic"  # semantic, fixed, recursive
+    chunk_size: 1024
+    chunk_overlap: 128
+    
+  # For 16GB RAM, use smaller chunks
+  low_memory_mode:
+    enabled: true
+    chunk_size: 512
+    chunk_overlap: 64
+    batch_size: 4
+  
+  # PDF extraction settings
+  pdf:
+    extract_tables: true
+    extract_images: false  # Disable for memory savings
+    ocr_enabled: false     # Disable for speed
+  
+  # Supported file types
+  supported_formats:
+    - ".pdf"
+    - ".docx"
+    - ".doc"
+    - ".txt"
+    - ".md"
+    - ".xml"
+    - ".json"
+
+# -----------------------------------------------------------------------------
+# AGENT CONFIGURATION
+# -----------------------------------------------------------------------------
+agents:
+  # Maximum concurrent agents (reduce for limited RAM)
+  max_concurrent: 2
+  
+  # Timeout for each agent (seconds)
+  timeout: 180
+  
+  # Supervisor Agent
+  supervisor:
+    enabled: true
+    max_iterations: 10
+    conflict_resolution: "consensus"  # consensus, priority, human
+  
+  # Technical Writer Agent
+  technical_writer:
+    enabled: true
+    focus_areas:
+      - clarity
+      - consistency
+      - terminology
+      - structure
+      - cross_references
+    
+    # Scoring thresholds
+    thresholds:
+      clarity_min: 60  # Flesch-Kincaid score
+      terminology_accuracy: 0.90
+  
+  # Compliance Validator Agent
+  compliance_validator:
+    enabled: true
+    frameworks:
+      emv_books:
+        enabled: true
+        versions: ["4.4", "4.3"]
+      emv_contactless:
+        enabled: true
+        versions: ["3.0", "2.9"]
+      pci_dss:
+        enabled: true
+        version: "4.0"
+      pci_pts:
+        enabled: true
+        version: "6.0"
+      psd2:
+        enabled: true
+      reg_e:
+        enabled: true
+      gdpr:
+        enabled: true
+    
+    # Gap analysis settings
+    gap_analysis:
+      enabled: true
+      severity_levels:
+        - critical
+        - major
+        - minor
+        - informational
+  
+  # Flow Validator Agent
+  flow_validator:
+    enabled: true
+    checks:
+      - transaction_sequence
+      - state_machine
+      - error_handling
+      - timing_requirements
+      - cryptographic_flow
+    
+    # Transaction types to validate
+    transaction_types:
+      - contact
+      - contactless
+      - hce
+      - secure_element
+      - magstripe_fallback
+  
+  # Design Validator Agent
+  design_validator:
+    enabled: true
+    checks:
+      - feasibility
+      - performance
+      - security
+      - interoperability
+      - backward_compatibility
+    
+    # Security assessment
+    security_checks:
+      - cryptographic_strength
+      - attack_surface
+      - data_protection
+      - key_management
+
+# -----------------------------------------------------------------------------
+# QUALITY GATES
+# -----------------------------------------------------------------------------
+quality_gates:
+  enabled: true
+  
+  # Confidence thresholds
+  thresholds:
+    auto_approve: 0.85      # Automatically approve above this
+    human_review: 0.70      # Require human review between these
+    auto_reject: 0.50       # Automatically flag below this
+  
+  # Severity-based gates
+  blocking_severities:
+    - critical
+    - major
+  
+  # Minimum checks required
+  required_validations:
+    - compliance
+    - flow
+
+# -----------------------------------------------------------------------------
+# RAG (Retrieval-Augmented Generation) CONFIGURATION
+# Based on the enhanced RAG architecture
+# -----------------------------------------------------------------------------
+rag:
+  # Hybrid search configuration
+  hybrid_search:
+    enabled: true
+    keyword_weight: 0.3
+    semantic_weight: 0.7
+  
+  # Multi-hop retrieval
+  multi_hop:
+    enabled: true
+    max_hops: 3
+    relevance_threshold: 0.6
+  
+  # Reranking
+  reranking:
+    enabled: true
+    model: "cross-encoder"
+    top_k: 5
+  
+  # Temporal filtering (version-aware)
+  temporal_filtering:
+    enabled: true
+    prefer_latest: true
+  
+  # Confidence scoring
+  confidence:
+    enabled: true
+    factors:
+      - source_authority
+      - recency
+      - cross_validation
+      - citation_count
+
+# -----------------------------------------------------------------------------
+# REPORTING CONFIGURATION
+# -----------------------------------------------------------------------------
+reporting:
+  # Output formats
+  formats:
+    - pdf
+    - docx
+    - html
+    - json
+    - markdown
+  
+  # Default format
+  default_format: "html"
+  
+  # Report sections
+  sections:
+    executive_summary: true
+    detailed_findings: true
+    compliance_matrix: true
+    implementation_guide: true
+    appendix: true
+  
+  # Output directory
+  output_directory: "./data/reports"
+
+# -----------------------------------------------------------------------------
+# UI CONFIGURATION
+# -----------------------------------------------------------------------------
+ui:
+  # Gradio settings
+  gradio:
+    server_name: "127.0.0.1"
+    server_port: 7860
+    share: false  # Set to true for public URL
+    auth: null    # Set for authentication: ["user", "password"]
+  
+  # Theme
+  theme: "soft"  # soft, default, glass, monochrome
+  
+  # Features
+  features:
+    diff_compare: true
+    interactive_chat: true
+    feedback_loop: true
+    export_reports: true
+
+# -----------------------------------------------------------------------------
+# CACHING CONFIGURATION
+# -----------------------------------------------------------------------------
+caching:
+  enabled: true
+  
+  # Local file cache (POC)
+  provider: "file"
+  cache_directory: "./data/cache"
+  
+  # TTL in seconds
+  ttl:
+    embeddings: 86400    # 24 hours
+    llm_responses: 3600  # 1 hour
+    search_results: 1800 # 30 minutes
+  
+  # Redis cache (Enterprise)
+  # provider: "redis"
+  # redis_url: "redis://localhost:6379"
+
+# -----------------------------------------------------------------------------
+# AUDIT & COMPLIANCE LOGGING
+# -----------------------------------------------------------------------------
+audit:
+  enabled: true
+  
+  # Log all operations
+  log_all_operations: true
+  
+  # Storage
+  storage:
+    provider: "file"
+    directory: "./data/audit"
+    rotation: "daily"
+    retention_days: 90
+  
+  # What to log
+  events:
+    - document_upload
+    - validation_start
+    - validation_complete
+    - agent_decision
+    - human_review
+    - export
+
+# -----------------------------------------------------------------------------
+# SECURITY CONFIGURATION
+# -----------------------------------------------------------------------------
+security:
+  # Authentication (disabled for POC)
+  authentication:
+    enabled: false
+    provider: "local"  # local, ldap, saml, oauth
+  
+  # Encryption
+  encryption:
+    at_rest: false     # Enable for production
+    key_file: null
+
+# -----------------------------------------------------------------------------
+# PERFORMANCE TUNING (for 16GB RAM Windows laptop)
+# -----------------------------------------------------------------------------
+performance:
+  # Memory management
+  memory:
+    max_memory_mb: 8192  # Use max 8GB for ESAVE
+    gc_threshold: 0.8    # Trigger GC at 80% memory
+  
+  # Processing
+  batch_processing:
+    enabled: true
+    batch_size: 4
+    max_workers: 2
+  
+  # Model loading
+  model_loading:
+    lazy_load: true      # Load models on demand
+    unload_idle: true    # Unload after 5 min idle
+    idle_timeout: 300
+
+# -----------------------------------------------------------------------------
+# PATHS
+# -----------------------------------------------------------------------------
+paths:
+  data: "./data"
+  specifications: "./data/specifications"
+  reports: "./data/reports"
+  cache: "./data/cache"
+  logs: "./logs"
+  temp: "./temp"

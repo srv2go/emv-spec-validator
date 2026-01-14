@@ -1,0 +1,134 @@
+# EMV Specification Agentic Validation Ecosystem (ESAVE)
+# Requirements file - Optimized for Windows + 16GB RAM
+
+# ============================================
+# CORE DEPENDENCIES
+# ============================================
+
+# LLM Orchestration
+langchain>=0.2.0
+langchain-community>=0.2.0
+langgraph>=0.1.0
+langchain-ollama>=0.1.0
+
+# Vector Database
+chromadb>=0.4.22
+sentence-transformers>=2.2.2
+
+# Document Processing
+pypdf>=4.0.0
+unstructured>=0.12.0
+python-docx>=1.1.0
+openpyxl>=3.1.2
+pdfplumber>=0.10.0
+pdf2image>=1.16.3
+pytesseract>=0.3.10
+
+# Data Handling
+pandas>=2.1.0
+numpy>=1.24.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# ============================================
+# API & WEB FRAMEWORK
+# ============================================
+
+fastapi>=0.109.0
+uvicorn>=0.27.0
+python-multipart>=0.0.6
+
+# ============================================
+# USER INTERFACE
+# ============================================
+
+gradio>=4.19.0,<5.0.0  # Pin to 4.x - version 5.x has breaking API changes
+plotly>=5.18.0
+
+# ============================================
+# UTILITIES
+# ============================================
+
+# CLI
+typer>=0.9.0
+rich>=13.7.0
+
+# Configuration
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+
+# Logging & Monitoring
+loguru>=0.7.2
+tqdm>=4.66.1
+
+# Async Support
+httpx>=0.26.0
+aiofiles>=23.2.1
+
+# Caching (optional - Redis for enterprise)
+# redis>=5.0.0
+# hiredis>=2.3.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
+
+# ============================================
+# OPTIONAL - ENHANCED CAPABILITIES
+# ============================================
+
+# Better text splitting
+tiktoken>=0.5.2
+
+# Similarity search optimization
+faiss-cpu>=1.7.4
+
+# Graph storage for relationships
+networkx>=3.2.0
+
+# Document comparison
+difflib  # Built-in, no install needed
+deepdiff>=6.7.0
+
+# JSON Schema validation
+jsonschema>=4.21.0
+
+# XML Processing (for EMV specs)
+lxml>=5.1.0
+xmltodict>=0.13.0
+
+# ============================================
+# OPTIONAL - CLOUD LLM FALLBACK
+# ============================================
+
+# Uncomment if using cloud LLM fallback
+# openai>=1.12.0
+# anthropic>=0.18.0
+# azure-identity>=1.15.0
+
+# ============================================
+# WINDOWS-SPECIFIC
+# ============================================
+
+# For Windows PDF processing
+# Requires: poppler-utils installation
+# Download: https://github.com/oschwartz10612/poppler-windows/releases
+
+pywin32>=306; sys_platform == 'win32'
+
+# ============================================
+# MEMORY OPTIMIZATION
+# ============================================
+
+# Efficient data structures
+msgpack>=1.0.7
+orjson>=3.9.10
+
+# ============================================
+# VERSION PINNING FOR STABILITY
+# ============================================
+
+# Pin critical versions to avoid breaking changes
+urllib3>=2.0.0,<3.0.0
+certifi>=2024.2.2
+charset-normalizer>=3.3.0

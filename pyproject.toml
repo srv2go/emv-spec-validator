@@ -1,0 +1,169 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "esave"
+version = "1.0.0-poc"
+description = "EMV Specification Agentic Validation Ecosystem"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Proprietary"}
+authors = [
+    {name = "Enterprise Payment Technology Team"}
+]
+keywords = [
+    "emv",
+    "payment",
+    "specification",
+    "validation",
+    "ai",
+    "llm",
+    "contactless",
+    "fintech"
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Core LLM Framework
+    "langchain>=0.1.0",
+    "langchain-community>=0.0.20",
+    "langgraph>=0.0.20",
+    "langchain-ollama>=0.0.1",
+    
+    # Vector Store
+    "chromadb>=0.4.22",
+    
+    # Document Processing
+    "pypdf>=4.0.0",
+    "pdfplumber>=0.10.3",
+    "python-docx>=1.1.0",
+    "unstructured>=0.12.0",
+    
+    # Web Framework
+    "gradio>=4.19.0",
+    
+    # CLI
+    "typer>=0.9.0",
+    "rich>=13.7.0",
+    
+    # Data Models
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    
+    # HTTP Client
+    "httpx>=0.26.0",
+    
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.1",
+    "loguru>=0.7.2",
+    
+    # Performance
+    "orjson>=3.9.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.12.0",
+    "ruff>=0.1.0",
+    "mypy>=1.8.0",
+]
+
+pdf = [
+    "weasyprint>=60.0",
+]
+
+cloud = [
+    "anthropic>=0.18.0",
+    "openai>=1.10.0",
+]
+
+all = [
+    "esave[dev,pdf,cloud]",
+]
+
+[project.scripts]
+esave = "esave.cli:app"
+
+[project.urls]
+"Documentation" = "https://github.com/internal/esave"
+"Bug Tracker" = "https://github.com/internal/esave/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["esave*"]
+
+[tool.setuptools.package-data]
+"esave" = ["py.typed"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+    | \.venv
+    | build
+    | dist
+    | data
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+    "B008",  # do not perform function calls in argument defaults
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+exclude = [
+    "venv",
+    ".venv",
+    "build",
+    "dist",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
