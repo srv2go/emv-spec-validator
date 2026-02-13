@@ -87,7 +87,7 @@ faiss-cpu>=1.7.4
 networkx>=3.2.0
 
 # Document comparison
-difflib  # Built-in, no install needed
+# difflib  # Built-in, no install needed
 deepdiff>=6.7.0
 
 # JSON Schema validation
